@@ -10,6 +10,18 @@ GitHub Pages publishes the static application from `main` at the repository root
 
 Drafts are stored in the browser for each website origin. Moving from localhost or bluekeyapp.com to the standalone GitHub Pages address does not transfer drafts automatically. Export PDFs at the original location and reopen them in the new app. No client files are stored in this repository.
 
+## Image to PDF (0.6.0)
+
+Choose **Image to PDF** in the Workspace sidebar, or **Convert images to PDF** on the home screen (the card is also available on phones). Dropping only images on the home drop zone opens the same dialog.
+
+- Each image becomes one page, in the listed order. Reorder or remove images, or add more, before converting.
+- **Page size**: A4 (default), Letter (US), or fit to image (the page takes the image size at 96 dpi). A4 and Letter use automatic, portrait or landscape orientation; the image is scaled to fit and centered, with no, small (18 pt) or normal (36 pt) margins.
+- **Open in editor** opens the PDF as a new draft in My documents, with all editing, OCR, signing and export tools. **Download PDF** is a simple converter: nothing is saved in the app.
+- PNG and upright JPEG files are embedded unchanged. Rotated phone photos (EXIF orientation) and other formats the browser can decode (WebP, GIF, BMP, AVIF) are redrawn on a canvas first; very large images are reduced to 8000 px on their longest side. HEIC depends on browser support.
+- Limits: 8 MB per image, 200 images and 80 MB per conversion. Conversion is local; images are never uploaded.
+
+`image-pdf.js` holds the conversion (`imagesToPdf`, `pageLayout`, EXIF orientation reading). `tests/image-pdf.cjs` checks page sizes, orientation, margins and EXIF parsing in Node; `tests/image-pdf-ui.cjs` checks the dialog, reordering, download, opening in the editor, French labels and 390/320 px layouts.
+
 ## Workspace improvements (0.5.1)
 
 The editing workspace keeps common tools visible and groups the others under **More tools** on smaller screens. **Save options** explains automatic local drafts and portable project backups; **Export PDF** remains the primary action. On phones, **Show properties** opens a dismissible drawer. The inline toolbar measures its position against the selected text and available viewport, including zoom and rotation, instead of assuming a fixed toolbar height.

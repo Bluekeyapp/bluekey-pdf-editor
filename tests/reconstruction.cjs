@@ -4,6 +4,7 @@ const assert = require("node:assert/strict"),
 (async () => {
   globalThis.self = globalThis;
   await import("../vendor/pdf-lib.min.js");
+  require("./canvas-fonts.cjs");
   const { createCanvas } = require("@napi-rs/canvas");
   globalThis.document = {
     createElement: (tag) => {
@@ -104,7 +105,10 @@ const assert = require("node:assert/strict"),
   ac.translate(500, 250);
   ac.rotate((3 * Math.PI) / 180);
   ac.fillStyle = "black";
-  ac.font = "30px Arial";
+  // Bold lines keep the skew signal well above deskewScan's 1.12 confidence
+  // threshold (about 1.15–1.18); regular 30px text sat at 1.12–1.14 and
+  // failed or passed depending on font hinting.
+  ac.font = "bold 30px Arial";
   for (let i = 0; i < 5; i++)
     ac.fillText(
       "Straighten this printed line for local recognition",

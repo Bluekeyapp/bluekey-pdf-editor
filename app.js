@@ -10,6 +10,7 @@ import { createContentEditor } from "./editing-ui.js";
 import { openRebuild } from "./rebuild-ui.js";
 import { regionLines } from "./reconstruction.js";
 import { verifyExport } from "./export-check.js";
+import { IMAGE_LIMITS, imagesToPdf, prepareImage } from "./image-pdf.js";
 let compareView = false;
 let analysis = null,
   analysisUIEpoch = 0;
@@ -1849,8 +1850,158 @@ $("#dropzone").ondragleave = () => $("#dropzone").classList.remove("dragover");
 $("#dropzone").ondrop = (e) => {
   e.preventDefault();
   $("#dropzone").classList.remove("dragover");
-  importFiles(e.dataTransfer.files);
+  const files = [...e.dataTransfer.files];
+  if (files.length && files.every(isImageFile)) addConverterImages(files);
+  else importFiles(files);
 };
+
+// Image to PDF: each image becomes one page, converted on this device.
+let converterImages = [];
+function isImageFile(file) {
+  return (
+    file.type.startsWith("image/") ||
+    /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)
+  );
+}
+function pickConverterImages() {
+  $("#convert-images-input").value = "";
+  $("#convert-images-input").click();
+}
+$("#nav-image-pdf").onclick = $("#image-pdf-card").onclick =
+  pickConverterImages;
+$("#convert-images-input").onchange = (e) => addConverterImages(e.target.files);
+function converterMessage(message, error = true) {
+  const status = $("#image-pdf-status");
+  if (status && $("#modal").open) {
+    status.textContent = message;
+    status.classList.toggle("error", error);
+  } else notify(message, error);
+}
+function addConverterImages(files) {
+  let skipped = "",
+    total = converterImages.reduce((n, item) => n + item.file.size, 0);
+  for (const file of files) {
+    if (!isImageFile(file)) skipped = "Only image files can be converted.";
+    else if (file.size > IMAGE_LIMITS.fileBytes)
+      skipped = "Choose images smaller than 8 MB each.";
+    else if (converterImages.length >= IMAGE_LIMITS.count)
+      skipped = "Convert up to 200 images at a time.";
+    else if (total + file.size > IMAGE_LIMITS.totalBytes)
+      skipped = "Keep the images below 80 MB in total.";
+    else {
+      total += file.size;
+      converterImages.push({
+        id: uid(),
+        file,
+        url: URL.createObjectURL(file),
+      });
+    }
+  }
+  if ($("#image-pdf")?.isConnected && $("#modal").open) renderConverterList();
+  else if (converterImages.length) imageToPdfDialog();
+  if (skipped) converterMessage(skipped);
+}
+function clearConverter() {
+  for (const item of converterImages) URL.revokeObjectURL(item.url);
+  converterImages = [];
+}
+function converterFileName() {
+  const name = ($("#image-pdf-name").value.trim() || "images.pdf").replace(
+    /[\\/:*?"<>|]/g,
+    "-",
+  );
+  return /\.pdf$/i.test(name) ? name : name + ".pdf";
+}
+function renderConverterList() {
+  const list = $("#image-pdf-list");
+  list.innerHTML = converterImages
+    .map(
+      (item, i) =>
+        `<li data-id="${item.id}"><span class="image-pdf-index">${i + 1}</span><img src="${item.url}" alt=""><span class="image-pdf-file" data-no-i18n>${esc(item.file.name)}</span><span class="image-pdf-row"><button class="icon-btn" data-move="-1" aria-label="Move image earlier" title="Move image earlier" ${i === 0 ? "disabled" : ""}>${icon("arrow-up")}</button><button class="icon-btn" data-move="1" aria-label="Move image later" title="Move image later" ${i === converterImages.length - 1 ? "disabled" : ""}>${icon("arrow-down")}</button><button class="icon-btn" data-remove aria-label="Remove image" title="Remove image">${icon("x")}</button></span></li>`,
+    )
+    .join("");
+  icons();
+  for (const row of list.children) {
+    const index = () =>
+      converterImages.findIndex((item) => item.id === row.dataset.id);
+    for (const button of row.querySelectorAll("[data-move]"))
+      button.onclick = () => {
+        const from = index(),
+          to = from + Number(button.dataset.move);
+        [converterImages[from], converterImages[to]] = [
+          converterImages[to],
+          converterImages[from],
+        ];
+        renderConverterList();
+      };
+    row.querySelector("[data-remove]").onclick = () => {
+      const [item] = converterImages.splice(index(), 1);
+      URL.revokeObjectURL(item.url);
+      renderConverterList();
+    };
+  }
+  const empty = !converterImages.length;
+  $("#image-pdf-summary").textContent = empty
+    ? "Add images to create a PDF."
+    : `${converterImages.length} image${converterImages.length === 1 ? "" : "s"} · 1 page each`;
+  $("#image-pdf-download").disabled = $("#image-pdf-open").disabled = empty;
+}
+function imageToPdfDialog() {
+  const first = converterImages[0]?.file.name.replace(/\.[^.]+$/, "");
+  modal(
+    `<div id="image-pdf"><h2>Image to PDF</h2><p>Turn photos, scans and screenshots into one PDF. Each image becomes a page, in this order. Nothing leaves this device.</p><p id="image-pdf-summary" class="image-pdf-summary"></p><ol id="image-pdf-list" class="image-pdf-list"></ol><button class="secondary" id="image-pdf-add">${icon("image-plus")} Add images</button><div class="image-pdf-options"><label class="modal-label">Page size<select class="modal-input" id="image-pdf-size"><option value="fit">Fit to image</option><option value="a4" selected>A4</option><option value="letter">Letter (US)</option></select></label><label class="modal-label">Orientation<select class="modal-input" id="image-pdf-orientation"><option value="auto">Automatic</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="modal-label">Margins<select class="modal-input" id="image-pdf-margin"><option value="none">None</option><option value="small" selected>Small</option><option value="normal">Normal</option></select></label></div><label class="modal-label" for="image-pdf-name">File name</label><input class="modal-input" id="image-pdf-name" value="${esc((first || "images") + ".pdf")}"><div class="dialog-actions"><button class="secondary" data-close>Cancel</button><button class="secondary" id="image-pdf-download">${icon("download")} Download PDF</button><button class="primary" id="image-pdf-open">${icon("file-pen-line")} Open in editor</button></div><p id="image-pdf-status" aria-live="polite"></p></div>`,
+  );
+  $("#modal").addEventListener("close", clearConverter, { once: true });
+  $("#image-pdf-add").onclick = pickConverterImages;
+  $("#image-pdf-size").onchange = () =>
+    ($("#image-pdf-orientation").disabled =
+      $("#image-pdf-size").value === "fit");
+  renderConverterList();
+  const convert = async () => {
+    if (!converterImages.length) {
+      converterMessage("Add images to create a PDF.");
+      return null;
+    }
+    const buttons = $$("#image-pdf button");
+    buttons.forEach((button) => (button.disabled = true));
+    converterMessage("Creating your PDF…", false);
+    try {
+      const images = [];
+      for (const item of converterImages)
+        images.push(await prepareImage(item.file));
+      const bytes = await imagesToPdf(images, {
+        pageSize: $("#image-pdf-size").value,
+        orientation: $("#image-pdf-orientation").value,
+        margin: $("#image-pdf-margin").value,
+        title: converterFileName().replace(/\.pdf$/i, ""),
+      });
+      converterMessage("", false);
+      return bytes;
+    } catch (error) {
+      console.error(error);
+      converterMessage(
+        error.message || "The PDF could not be created. Try other images.",
+      );
+      return null;
+    } finally {
+      buttons.forEach((button) => (button.disabled = false));
+      if ($("#image-pdf")?.isConnected) renderConverterList();
+    }
+  };
+  $("#image-pdf-download").onclick = async () => {
+    const bytes = await convert();
+    if (!bytes) return;
+    download(bytes, converterFileName());
+    converterMessage("Download started. Check your downloads.", false);
+  };
+  $("#image-pdf-open").onclick = async () => {
+    const bytes = await convert();
+    if (!bytes) return;
+    const name = converterFileName();
+    closeModal();
+    await importFiles([new File([bytes], name, { type: "application/pdf" })]);
+  };
+}
 $("#undo").onclick = () => history(true);
 $("#redo").onclick = () => history(false);
 $("#save-draft").onclick = () => saveDraft(false);

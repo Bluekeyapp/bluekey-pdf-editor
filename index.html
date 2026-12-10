@@ -24,6 +24,8 @@
         <span id="doc-count">0</span></button
       ><button class="nav" id="nav-import">
         <i data-lucide="file-plus-2"></i> Open a PDF</button
+      ><button class="nav" id="nav-image-pdf">
+        <i data-lucide="file-image"></i> Image to PDF</button
       ><button class="nav" id="nav-demo">
         <i data-lucide="sparkles"></i> Try a sample
       </button>
@@ -117,6 +119,14 @@
             ><span
               ><strong>Start with a blank page</strong
               ><small>Add text, images, and ideas</small></span
+            ><i data-lucide="arrow-up-right"></i></button
+          ><button id="image-pdf-card" class="quick-card wide">
+            <span class="quick-icon sky"><i data-lucide="file-image"></i></span
+            ><span
+              ><strong>Convert images to PDF</strong
+              ><small
+                >Photos, scans and screenshots become PDF pages</small
+              ></span
             ><i data-lucide="arrow-up-right"></i>
           </button>
         </div>
@@ -282,6 +292,12 @@
       id="image-input"
       type="file"
       accept="image/png,image/jpeg"
+      hidden
+    /><input
+      id="convert-images-input"
+      type="file"
+      accept="image/*"
+      multiple
       hidden
     />
     <div id="toast" role="status" hidden></div>
