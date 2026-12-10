@@ -4,6 +4,7 @@ const assert = require("node:assert/strict"),
 (async () => {
   globalThis.self = globalThis;
   await import("../vendor/pdf-lib.min.js");
+  require("./canvas-fonts.cjs");
   const { createCanvas } = require("@napi-rs/canvas");
   globalThis.document = {
     createElement: (tag) => {

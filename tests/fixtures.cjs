@@ -14,6 +14,7 @@ module.exports = async function fixtures() {
     .addPage([595, 842])
     .drawText("María café", { x: 45, y: 700, size: 20, font });
   fs.writeFileSync("tests/embedded-fixture.pdf", await document.save());
+  require("./canvas-fonts.cjs");
   const { createCanvas } = require("@napi-rs/canvas");
   const canvas = createCanvas(1600, 1000),
     ctx = canvas.getContext("2d");
