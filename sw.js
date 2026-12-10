@@ -1,6 +1,6 @@
 const BASE = new URL("./", self.location.href);
 const PREFIX = "bluekey-pdf-" + encodeURIComponent(BASE.pathname) + "-";
-const CACHE = PREFIX + "fb1fa0550ae46401";
+const CACHE = PREFIX + "5f18f095213fa8bd";
 const ASSETS = [
   "/",
   "/index.html",
@@ -25,6 +25,7 @@ const ASSETS = [
   "/reconstruction.js",
   "/rebuild-ui.js",
   "/export-check.js",
+  "/image-pdf.js",
   "/styles.css",
   "/icon.svg",
   "/manifest.webmanifest",

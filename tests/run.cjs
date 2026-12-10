@@ -12,6 +12,7 @@ const unit = [
   "deployment",
   "reliability",
   "text-experience",
+  "image-pdf",
 ];
 const browser = [
   "smoke",
@@ -21,6 +22,7 @@ const browser = [
   "reliability-ui",
   "text-experience-ui",
   "workspace-ui",
+  "image-pdf-ui",
 ];
 function run(name) {
   return new Promise((resolve, reject) => {

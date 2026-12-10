@@ -2641,3 +2641,101 @@ body.editing:has([data-tool="content"].active) #properties {
     padding: 8px;
   }
 }
+.quick-card.wide {
+  grid-column: 1 / -1;
+}
+.sky {
+  background: #e9f1f6;
+  color: #5d7f98;
+}
+.image-pdf-summary {
+  margin: 4px 0 10px;
+  color: var(--green);
+  font-weight: 600;
+}
+.image-pdf-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.image-pdf-list:empty {
+  display: none;
+}
+.image-pdf-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.image-pdf-list li:last-child {
+  border-bottom: 0;
+}
+.image-pdf-index {
+  width: 18px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+}
+.image-pdf-list img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #f1f4f2;
+}
+.image-pdf-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.image-pdf-row {
+  display: flex;
+  flex-shrink: 0;
+}
+.image-pdf-row .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+.image-pdf-row .icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.image-pdf-row .icon-btn:disabled {
+  opacity: 0.35;
+}
+.image-pdf-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.image-pdf-options .modal-label {
+  margin: 16px 0 0;
+}
+.image-pdf-options select {
+  margin-top: 7px;
+}
+#image-pdf-status.error {
+  color: #8c4439;
+}
+@media (max-width: 520px) {
+  .image-pdf-options {
+    grid-template-columns: 1fr;
+  }
+  #image-pdf .dialog-actions {
+    flex-wrap: wrap;
+  }
+  #image-pdf .dialog-actions button {
+    flex: 1 1 auto;
+  }
+}

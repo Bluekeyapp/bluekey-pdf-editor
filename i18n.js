@@ -476,6 +476,33 @@ Page preview	Aperçu de la page
 Review recognized text	Vérifier le texte reconnu
 Recognition and replacement settings	Réglages de reconnaissance et de remplacement
 Analysis complete	Analyse terminée
+Image to PDF	Image en PDF
+Convert images to PDF	Convertir des images en PDF
+Photos, scans and screenshots become PDF pages	Vos photos, scans et captures deviennent des pages PDF
+Turn photos, scans and screenshots into one PDF. Each image becomes a page, in this order. Nothing leaves this device.	Transformez vos photos, scans et captures d’écran en un seul PDF. Chaque image devient une page, dans cet ordre. Rien ne quitte cet appareil.
+Add images	Ajouter des images
+Page size	Format de page
+Fit to image	Adapté à l’image
+Letter (US)	Lettre US
+Automatic	Automatique
+Landscape	Paysage
+Margins	Marges
+None	Aucune
+Small	Petites
+Normal	Normales
+Open in editor	Ouvrir dans l’éditeur
+Move image earlier	Déplacer l’image vers le début
+Move image later	Déplacer l’image vers la fin
+Add images to create a PDF.	Ajoutez des images pour créer un PDF.
+Creating your PDF…	Création de votre PDF…
+The PDF could not be created. Try other images.	Impossible de créer le PDF. Essayez avec d’autres images.
+Download started. Check your downloads.	Téléchargement lancé. Consultez vos téléchargements.
+Only image files can be converted.	Seules les images peuvent être converties.
+Choose images smaller than 8 MB each.	Choisissez des images de moins de 8 Mo chacune.
+Convert up to 200 images at a time.	Convertissez jusqu’à 200 images à la fois.
+Keep the images below 80 MB in total.	Limitez les images à 80 Mo au total.
+Add at least one image.	Ajoutez au moins une image.
+Use a PNG, JPEG, WebP or GIF image.	Utilisez une image PNG, JPEG, WebP ou GIF.
 `;
 export const messages = Object.fromEntries(
   catalogue
@@ -638,6 +665,15 @@ const patterns = [
       `Téléchargement lancé. ${t(check)} Votre brouillon est enregistré ici.`,
   ],
   [/^ - page (\d+)$/, (_, n) => ` - page ${n}`],
+  [
+    /^(\d+) images? · 1 page each$/,
+    (_, n) => `${n} image${n === "1" ? "" : "s"} · 1 page chacune`,
+  ],
+  [
+    /^Could not read (.+)\. Use a PNG, JPEG, WebP or GIF image\.$/s,
+    (_, name) =>
+      `Impossible de lire ${name}. Utilisez une image PNG, JPEG, WebP ou GIF.`,
+  ],
 ];
 
 // Store the English source per node so switching never reverses user data or
